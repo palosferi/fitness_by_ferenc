@@ -620,18 +620,19 @@ def dashboard():
     if not sleep_need and today.get("sleep_recommendation_hours"):
         sleep_need = today["sleep_recommendation_hours"] * 60
 
-    # Garmin ships 7-day baselines for resting HR and SpO2 and a long-run
-    # "balanced" range for HRV, all available from day one. Only respiration
-    # has none, so that falls back to averaging our own rows - and stays empty
-    # until config.MIN_BASELINE_SAMPLES of them exist. The row still shows
-    # today's value meanwhile; it just isn't scored against a baseline thin
-    # enough to invent an alert.
+    # Resting HR, respiration and SpO2 are judged against our own previous
+    # config.BASELINE_NIGHTS, the window recovery uses. Until
+    # config.MIN_BASELINE_SAMPLES nights exist, resting HR and SpO2 fall back
+    # to Garmin's 7-day averages; Garmin has none for respiration, so that row
+    # shows its value unscored rather than invent an alert. HRV keeps Garmin's
+    # long-run "balanced" range.
+    if not demo_mode:
+        history = storage.get_recent_days(conn, date.today().isoformat(), limit=config.BASELINE_NIGHTS)
+        for baseline_field, field in (("resting_hr_baseline", "resting_hr"),
+                                      ("respiration_baseline", "respiration_avg"),
+                                      ("spo2_baseline", "spo2_avg")):
+            today[baseline_field] = _mean_of(history, field) or today.get(baseline_field)
     resting_hr_baseline = today.get("resting_hr_baseline")
-    if not demo_mode and today.get("respiration_baseline") is None:
-        history = storage.get_recent_days(conn, date.today().isoformat(), limit=7)
-        today["respiration_baseline"] = _mean_of(history, "respiration_avg")
-        if resting_hr_baseline is None:
-            resting_hr_baseline = _mean_of(history, "resting_hr")
 
     # Three rings, Whoop's three: Recovery, Sleep, Strain. Target was dropped
     # because recommend_training() derives it straight from readiness on most

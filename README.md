@@ -12,9 +12,10 @@ by plain, documented formulas.
     against your own trailing training load.
   - **Sleep score** (1-100) - Garmin's own score when available, else a
     duration/stages fallback.
-  - **Recovery** (1-100) - HRV and resting HR against your previous week,
+  - **Recovery** (1-100) - HRV and resting HR against your previous 14 nights,
     plus sleep, with weights fitted to WHOOP's recovery score (see
-    `analysis/`).
+    `analysis/`). The Health Monitor judges resting HR, respiration and
+    blood oxygen against the same 14 nights; HRV uses Garmin's own range.
   - A **daily effort level** (0 = rest, 10 = all out) derived from
     readiness and yesterday's strain - how hard to go, whatever the sport.
 - Serves a small dashboard (4 rings + recommendation) and a JSON API.

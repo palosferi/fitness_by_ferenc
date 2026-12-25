@@ -157,9 +157,11 @@ def our_sleep_need(whoop):
 
 def our_readiness(hrv, resting_hr, sleep_score, use_hrv=True):
     """compute_readiness() per day, with baselines as sync.py builds them:
-    the mean of the previous seven nights, once MIN_BASELINE_SAMPLES exist."""
+    the mean of the previous BASELINE_NIGHTS, once
+    MIN_BASELINE_SAMPLES exist."""
     def baseline(series):
-        return series.rolling(7, min_periods=config.MIN_BASELINE_SAMPLES).mean().shift(1)
+        return series.rolling(
+            config.BASELINE_NIGHTS, min_periods=config.MIN_BASELINE_SAMPLES).mean().shift(1)
 
     def clean(value):
         return None if pd.isna(value) else value

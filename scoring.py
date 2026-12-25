@@ -158,7 +158,7 @@ def compute_readiness(sleep_score, hrv_last_night, hrv_baseline, resting_hr, res
 
     Built from last night against your own recent nights: HRV first, then
     resting HR, then sleep. Fitted to WHOOP's recovery and checked on Garmin's
-    inputs for the same 30 days: it ranks days as WHOOP does (Spearman 0.84)
+    inputs for the same 30 days: it ranks days as WHOOP does (Spearman 0.87)
     within ~8 points on average, where Garmin's Training Readiness managed
     0.53 and sat ~35 points above WHOOP. A missing baseline counts as being
     on it, and a missing sleep score as a typical night, so a new user starts

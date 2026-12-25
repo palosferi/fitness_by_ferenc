@@ -40,11 +40,21 @@ SLEEP_LATENCY_MINUTES = int(os.environ.get("SLEEP_LATENCY_MINUTES", "20"))
 DASHBOARD_PORT = int(os.environ.get("DASHBOARD_PORT", "8420"))
 
 # How many stored nights a baseline we derive ourselves needs before it is
-# trusted. Garmin's own baselines (resting HR, SpO2, the HRV balanced range)
-# arrive ready-made and are exempt; this governs the ones we average out of
-# our own rows. A mean of two nights renders identically to a mean of
-# fourteen, so it is better to show no baseline than a brittle one.
+# trusted. Garmin's own baselines (resting HR and SpO2, used until ours exist,
+# and the HRV balanced range) arrive ready-made and are exempt; this governs
+# the ones we average out of our own rows. A mean of two nights renders
+# identically to a mean of fourteen, so it is better to show no baseline than
+# a brittle one.
 MIN_BASELINE_SAMPLES = int(os.environ.get("MIN_BASELINE_SAMPLES", "5"))
+
+# How many stored nights, not counting last night, a derived baseline averages
+# over: recovery's HRV and resting HR, and the Health Monitor's resting HR,
+# respiration and SpO2 - shared so the two never judge one reading differently.
+# At 7 a bad week drags its own baseline down until a poor night looks normal;
+# 14 ranked days slightly more like WHOOP, and unlike 28 needed no refit of the
+# recovery weights. Not an env knob for that reason: check a new value with
+# analysis/compare.py.
+BASELINE_NIGHTS = 14
 
 # Ring/stat coloring thresholds (red below LOW, amber below HIGH, green above).
 RING_LOW_THRESHOLD = int(os.environ.get("RING_LOW_THRESHOLD", "40"))

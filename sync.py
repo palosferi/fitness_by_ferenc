@@ -49,11 +49,12 @@ log = logging.getLogger("sync")
 
 
 def _derived_baseline(rows, field):
-    """Mean of a stored column, or None until config.MIN_BASELINE_SAMPLES rows
-    have it. Same rule the dashboard applies to its own derived baselines: too
-    few nights and the number is noise wearing a baseline's clothes.
+    """Mean of a stored column over the newest config.BASELINE_NIGHTS
+    rows (newest first), or None until config.MIN_BASELINE_SAMPLES of them have
+    it. Same rule the dashboard applies to its own derived baselines: too few
+    nights and the number is noise wearing a baseline's clothes.
     """
-    values = [r[field] for r in rows if r.get(field)]
+    values = [r[field] for r in rows[:config.BASELINE_NIGHTS] if r.get(field)]
     if len(values) < config.MIN_BASELINE_SAMPLES:
         return None
     return sum(values) / len(values)
@@ -126,12 +127,12 @@ def run():
         storage.get_manual_activities(conn, [today_str]), config.USER_TRIMP_EXPONENT)
     trimp, strain_score = day_strain(hr_trimp, logged_trimp, trailing_trimps)
 
-    # The nights before last night, as recovery was fitted against. Garmin's
+    # The nights before last night, never last night itself. Garmin's
     # weeklyAvg is the fallback for a new database, but it takes in last
     # night too, which damps the very change recovery is reading.
-    hrv_baseline = _derived_baseline(history[:7], "hrv_last_night") or hrv_weekly
+    hrv_baseline = _derived_baseline(history, "hrv_last_night") or hrv_weekly
 
-    resting_hr_baseline = _derived_baseline(history[:7], "resting_hr")
+    resting_hr_baseline = _derived_baseline(history, "resting_hr")
 
     # Kept for comparison only - see the readiness note in scoring.py.
     garmin_readiness = extract_garmin_readiness_score(snapshot["readiness"])
