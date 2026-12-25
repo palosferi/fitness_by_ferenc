@@ -71,8 +71,10 @@ importing `sync` skip), and the server's venv is production-only with no
     `/home/ferencpalos/server/data/npm/nginx/custom/server_proxy.conf`. NPM includes
     that file in *every* proxy host's server block and never rewrites it, so
     each rule carries an `if ($host != ...) { return 404; }` guard to keep it
-    off the other domains. **`/adventures` -> `bucketlist:3000` lives in that
-    file and is live - do not delete it.** Edit the file directly, then
+    off the other domains. Adventures moved to its own proxy host,
+    `adventures.ferencpalos.is-a.dev`, on 2026-12-14; the `/adventures` rule
+    left in that file redirects old links there, so keep it. The file also
+    carries unrelated live rules. Edit the file directly, then
     `docker exec nginx-proxy-manager nginx -t` before `nginx -s reload`.
 
 - **The widget is out of git's reach.** `widget/GarminWidget.js` has to be
@@ -104,8 +106,6 @@ from 30 to 10 minutes on 2026-11-15 (installed unit and `config.py`'s
 back off to `15min` and `SYNC_STALE_MINUTES` of about 40. Pull before deploying - a stale checkout copied over the server undoes
 whatever landed from elsewhere. Still open:
 
-- **The `/adventures` move to its own subdomain is still pending**; the DNS
-  request is the next step. Its handoff notes are in `homelab-notes`.
 - **The second-user instance below has not been started.**
 
 ---
